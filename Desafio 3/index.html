@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>∫ Calculadora Científica - Métodos Numéricos ∫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-image: url("imagen.jpg");
+        /*background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);*/
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+
+    }
+    
+    /* Fondo interactivo animado */
+    .background-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      opacity: 0.1;
+    }
+
+    .math-grid {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    .floating-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(59, 130, 246, 0.6);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+
+    .particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+    .particle:nth-child(2) { left: 20%; animation-delay: 2s; }
+    .particle:nth-child(3) { left: 30%; animation-delay: 4s; }
+    .particle:nth-child(4) { left: 40%; animation-delay: 6s; }
+    .particle:nth-child(5) { left: 50%; animation-delay: 8s; }
+    .particle:nth-child(6) { left: 60%; animation-delay: 10s; }
+    .particle:nth-child(7) { left: 70%; animation-delay: 12s; }
+    .particle:nth-child(8) { left: 80%; animation-delay: 14s; }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      text-align: center;
+      color: #f8fafc;
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+      letter-spacing: -0.02em;
+    }
+
+    h2.subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 3rem;
+      letter-spacing: 0.1em;
+    }
+
+    .problema {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .problema::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .problema:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .problema:hover::before {
+      opacity: 1;
+    }
+
+    .problema h2 {
+      color: #f8fafc;
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .problema h2::before {
+      content: '∫';
+      color: #3b82f6;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.025em;
+    }
+
+    input {
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    button {
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .resultado {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      border-radius: 12px;
+      color: #86efac;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s ease;
+    }
+
+    .resultado.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .error-result {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    /* Secciones de imágenes */
+    .image-section {
+      margin-top: 2rem;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .image-container {
+      width: 100%;
+      max-width: 500px;
+      height: 300px;
+      margin: 0 auto 1.5rem;
+      border: 2px dashed rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(59, 130, 246, 0.05);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .image-container:hover {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .image-placeholder {
+      color: #64748b;
+      font-size: 1.1rem;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .uploaded-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .image-upload {
+      display: none;
+    }
+
+    .upload-btn {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      margin-right: 1rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .solution-btn {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    .image-section h3 {
+      color: #f8fafc;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .problema {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo interactivo -->
+  <div class="background-animation">
+    <div class="math-grid"></div>
+    <div class="floating-particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>∫ DESAFÍO 3 ∫</h1>
+    <h2 class="subtitle">MÉTODOS NUMÉRICOS</h2>
+
+    <!-- Problema 32 -->
+    <div class="problema">
+      <h2>Problema 32: Decaimiento del Carbono-14 🧪</h2>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Vida media del Carbono-14 (años):</label>
+          <input type="number" id="halfLife32" value="5730" placeholder="5730">
+        </div>
+        
+        <div class="form-group">
+          <label>Fracción de C-14 restante: </label>
+          <input type="number" step="0.0001" id="ratio32" value="0.7745" placeholder="0.7745">
+        </div>
+        
+        <div class="form-group">
+          <label>Error en la fracción medida: </label>
+          <input type="number" step="0.0001" id="errRatio32" value="0.005" placeholder="0.005">
+        </div>
+      </div>
+
+      <button onclick="calc32()">🧮 Calcular Edad</button>
+      
+      <div class="resultado" id="res32"></div>
+      <div class="resultado error-result" id="err32"></div>
+
+      <!-- Sección de imagen para Problema 32 -->
+      <div class="image-section">
+        <button class="solution-btn" onclick="showSolution(32)">
+          🔍 Ver Resolución Completa
+        </button>
+      </div>
+    </div>
+
+    <!-- Problema 36 -->
+    <div class="problema">
+      <h2>Problema 36: Ley de Enfriamiento de Newton 🌡️</h2>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Temperatura ambiente (°F):</label>
+          <input type="number" id="Ts36" value="69" placeholder="69">
+        </div>
+        
+        <div class="form-group">
+          <label>Temperatura medida al inicio (°F):</label>
+          <input type="number" id="T036" value="79.5" placeholder="79.5">
+        </div>
+        
+        <div class="form-group">
+          <label>Temperatura medida 1 hora después (°F):</label>
+          <input type="number" id="T136" value="78.0" placeholder="78.0">
+        </div>
+        
+        <div class="form-group">
+          <label>Tiempo entre mediciones (horas):</label>
+          <input type="number" step="0.1" id="dt36" value="1" placeholder="1">
+        </div>
+        
+        <div class="form-group">
+          <label>Temperatura normal del cuerpo (°F):</label>
+          <input type="number" id="Td036" value="98.6" placeholder="98.6">
+        </div>
+        
+        <div class="form-group">
+          <label>Error del termómetro (°F):</label>
+          <input type="number" step="0.1" id="dT36" value="0.2" placeholder="0.2">
+        </div>
+        
+        <div class="form-group">
+          <label>Hora de la primera medición:</label>
+          <input type="time" id="horaMed36" value="21:18">
+        </div>
+      </div>
+
+      <button onclick="calc36()">⏰ Calcular Hora de la Muerte</button>
+      
+      <div class="resultado" id="res36"></div>
+      <div class="resultado error-result" id="err36"></div>
+
+      <!-- Sección de imagen para Problema 36 -->
+      <div class="image-section">
+        <button class="solution-btn" onclick="showSolution(36)">
+          🔍 Ver Resolución Completa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Problema 32 ----
+    function calc32() {
+      let halfLife = parseFloat(document.getElementById("halfLife32").value);
+      let ratio = parseFloat(document.getElementById("ratio32").value);
+      let errRatio = parseFloat(document.getElementById("errRatio32").value);
+      let k = Math.log(0.5) / halfLife;
+      let t = Math.log(ratio) / k;
+      // Propagación de error
+      let dt = Math.abs((1 / (k * ratio)) * errRatio);
+      
+      const resElement = document.getElementById("res32");
+      const errElement = document.getElementById("err32");
+      
+      resElement.innerHTML = "🎯 Edad estimada: " + Math.round(t) + " años";
+      errElement.innerHTML = "📊 Incertidumbre (propagación de error): ±" + Math.round(dt) + " años";
+      
+      // Animación de aparición
+      setTimeout(() => {
+        resElement.classList.add('show');
+        errElement.classList.add('show');
+      }, 100);
+    }
+
+    // ---- Problema 36 ----
+    function calc36() {
+      let Ts = parseFloat(document.getElementById("Ts36").value);
+      let T0 = parseFloat(document.getElementById("T036").value);
+      let T1 = parseFloat(document.getElementById("T136").value);
+      let dt = parseFloat(document.getElementById("dt36").value);
+      let Td0 = parseFloat(document.getElementById("Td036").value);
+      let dT = parseFloat(document.getElementById("dT36").value);
+      let horaMed = document.getElementById("horaMed36").value;
+      
+      // Calcular k
+      let k = -Math.log((T1 - Ts) / (T0 - Ts)) / dt;
+      // Tiempo desde la muerte
+      let td = -Math.log((T0 - Ts) / (Td0 - Ts)) / k;
+      // Propagación de error
+      let dk = Math.abs((1 / ((T0 - Ts) * (T1 - Ts))) * dT);
+      let dtd = td * (dk / k);
+      
+      // Calcular hora de la muerte
+      let partes = horaMed.split(":");
+      let hora = parseInt(partes[0]), minutos = parseInt(partes[1]);
+      let fechaMed = new Date(2025, 8, 17, hora, minutos);
+      let msMuerte = fechaMed.getTime() - td * 3600 * 1000;
+      let horaMuerte = new Date(msMuerte);
+      
+      const resElement = document.getElementById("res36");
+      const errElement = document.getElementById("err36");
+      
+      resElement.innerHTML = "⏰ Hora estimada de la muerte: " +
+        horaMuerte.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) +
+        " (≈ " + td.toFixed(2) + " horas antes de la medición)";
+      errElement.innerHTML = "📊 Incertidumbre (propagación de error): ±" + dtd.toFixed(2) + " horas";
+      
+      // Animación de aparición
+      setTimeout(() => {
+        resElement.classList.add('show');
+        errElement.classList.add('show');
+      }, 100);
+    }
+
+    // ---- Manejo de imágenes ----
+    function handleImageUpload(problemNumber) {
+      const input = document.getElementById(`imageUpload${problemNumber}`);
+      const file = input.files[0];
+      
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const container = document.querySelector(`#placeholder${problemNumber}`).parentElement;
+          container.innerHTML = `<img src="${e.target.result}" alt="Ejercicio ${problemNumber}" class="uploaded-image">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // ---- Mostrar resoluciones ----
+    function showSolution(problemNumber) {
+      if (problemNumber === 32) {
+        alert(`🧪 RESOLUCIÓN PROBLEMA 32 - CARBONO-14
+
+📋 Pasos de la resolución:
+
+1️⃣ Ecuación de decaimiento: N(t) = N₀ × e^(-kt)
+2️⃣ Constante de decaimiento: k = ln(0.5) / vida_media
+3️⃣ Tiempo transcurrido: t = ln(N/N₀) / (-k)
+4️⃣ Propagación de error: δt = |1/(k×ratio)| × δratio
+
+🔬 Con los valores actuales:
+• k = ${(Math.log(0.5) / 5730).toFixed(8)} año⁻¹
+• Edad = ${Math.round(Math.log(0.7745) / (Math.log(0.5) / 5730))} años
+• Error = ±${Math.round(Math.abs((1 / ((Math.log(0.5) / 5730) * 0.7745)) * 0.005))} años
+
+📊 Esta metodología permite determinar la edad de muestras orgánicas con alta precisión.`);
+      } else if (problemNumber === 36) {
+        alert(`🌡️ RESOLUCIÓN PROBLEMA 36 - LEY DE ENFRIAMIENTO
+
+📋 Pasos de la resolución:
+
+1️⃣ Ley de Newton: T(t) = Ts + (T₀ - Ts) × e^(-kt)
+2️⃣ Constante k: k = -ln((T₁-Ts)/(T₀-Ts)) / Δt
+3️⃣ Tiempo muerte: td = -ln((T₀-Ts)/(Td₀-Ts)) / k
+4️⃣ Propagación error: δtd = td × (δk/k)
+
+⏰ Con los valores actuales:
+• k = ${(-Math.log((78.0 - 69) / (79.5 - 69)) / 1).toFixed(6)} h⁻¹
+• Tiempo desde muerte = ${(-Math.log((79.5 - 69) / (98.6 - 69)) / (-Math.log((78.0 - 69) / (79.5 - 69)) / 1)).toFixed(2)} horas
+
+🔍 Este método forense permite estimar la hora de muerte basándose en la temperatura corporal.`);
+      }
+    }
+
+    // Limpiar animaciones al hacer nuevos cálculos
+    document.querySelectorAll('button[onclick^="calc"]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const problemNum = this.getAttribute('onclick').includes('32') ? '32' : '36';
+        document.getElementById(`res${problemNum}`).classList.remove('show');
+        document.getElementById(`err${problemNum}`).classList.remove('show');
+      });
+    });
+  </script>
+</body>
+</html>
